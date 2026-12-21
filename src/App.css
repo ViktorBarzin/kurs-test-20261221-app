@@ -24,8 +24,25 @@ main {
   margin-top: 12px;
 }
 
+.recipe-row {
+  display: flex;
+  gap: 8px;
+}
+
+.recipe-list .heart {
+  flex: none;
+  width: auto;
+  padding: 0 16px;
+  font-size: 1.5em;
+  line-height: 1;
+}
+
+.recipe-list .heart.is-favorite {
+  color: #d62828;
+}
+
 .recipe-list button {
-  width: 100%;
+  flex: 1;
   padding: 16px;
   text-align: left;
   font: inherit;

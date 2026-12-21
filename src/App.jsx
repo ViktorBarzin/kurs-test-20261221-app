@@ -12,9 +12,34 @@ function setSelectedId(id) {
   window.location.hash = id ?? ''
 }
 
+// Любимите се пазят в local storage: само на това устройство, в този браузър.
+const FAVORITES_KEY = 'kurs-test-20261221-app:favorites'
+
+function loadFavorites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY))
+    return Array.isArray(saved) ? saved.filter((id) => typeof id === 'string') : []
+  } catch {
+    return []
+  }
+}
+
 function App() {
   const [selectedId, setSelected] = useState(readHash)
   const selected = recipes.find((recipe) => recipe.id === selectedId)
+  const [favorites, setFavorites] = useState(loadFavorites)
+  const toggleFavorite = (id) =>
+    setFavorites((current) => {
+      const next = current.includes(id)
+        ? current.filter((f) => f !== id)
+        : [...current, id]
+      try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(next))
+      } catch {
+        // Ако браузърът не позволява запис, любимите остават до затваряне.
+      }
+      return next
+    })
   const [search, setSearch] = useState('')
   const query = search.trim().toLocaleLowerCase('bg')
   const shown = recipes.filter((recipe) =>
@@ -65,9 +90,18 @@ function App() {
       {shown.length === 0 && <p className="empty">Няма рецепта с това име.</p>}
       <ul className="recipe-list">
         {shown.map((recipe) => (
-          <li key={recipe.id}>
+          <li key={recipe.id} className="recipe-row">
             <button type="button" onClick={() => setSelectedId(recipe.id)}>
               {recipe.name}
+            </button>
+            <button
+              type="button"
+              className={favorites.includes(recipe.id) ? 'heart is-favorite' : 'heart'}
+              aria-label={favorites.includes(recipe.id) ? 'Махни от любими' : 'Добави в любими'}
+              aria-pressed={favorites.includes(recipe.id)}
+              onClick={() => toggleFavorite(recipe.id)}
+            >
+              {favorites.includes(recipe.id) ? '♥' : '♡'}
             </button>
           </li>
         ))}
