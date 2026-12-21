@@ -10,8 +10,10 @@ main {
   padding: 12px 16px;
   margin-bottom: 16px;
   font: inherit;
-  border: 1px solid #ccc;
+  border: 2px solid var(--brown-light);
   border-radius: 8px;
+  background: var(--card);
+  color: var(--brown);
 }
 
 .recipe-list {
@@ -38,7 +40,7 @@ main {
 }
 
 .recipe-list .heart.is-favorite {
-  color: #d62828;
+  color: var(--orange);
 }
 
 .recipe-list button {
@@ -46,9 +48,9 @@ main {
   padding: 16px;
   text-align: left;
   font: inherit;
-  border: 1px solid #ccc;
+  border: 2px solid var(--brown-light);
   border-radius: 8px;
-  background: none;
+  background: var(--card);
   color: inherit;
   cursor: pointer;
 }
@@ -56,10 +58,10 @@ main {
 .back {
   font: inherit;
   padding: 8px 12px;
-  border: 1px solid #ccc;
+  border: 2px solid var(--orange);
   border-radius: 8px;
   background: none;
-  color: inherit;
+  color: var(--orange);
   cursor: pointer;
 }
 

@@ -1,17 +1,30 @@
 :root {
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: 20px;
   line-height: 1.5;
-  color-scheme: light dark;
+  color-scheme: light;
+
+  /* Топли цветове като в кухня */
+  --cream: #fdf3e1;
+  --card: #fffaf1;
+  --brown: #5a3620;
+  --brown-light: #c9a27e;
+  --orange: #d9661f;
 }
 
 body {
   margin: 0;
+  background: var(--cream);
+  color: var(--brown);
 }
 
 h1 {
   margin: 0 0 24px;
+  font-size: 2rem;
+  color: var(--orange);
 }
 
 h2 {
   margin: 24px 0 8px;
+  font-size: 1.4rem;
 }
