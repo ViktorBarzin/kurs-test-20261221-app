@@ -15,6 +15,11 @@ function setSelectedId(id) {
 function App() {
   const [selectedId, setSelected] = useState(readHash)
   const selected = recipes.find((recipe) => recipe.id === selectedId)
+  const [search, setSearch] = useState('')
+  const query = search.trim().toLocaleLowerCase('bg')
+  const shown = recipes.filter((recipe) =>
+    recipe.name.toLocaleLowerCase('bg').includes(query),
+  )
 
   useEffect(() => {
     const onHashChange = () => setSelected(readHash())
@@ -50,8 +55,16 @@ function App() {
   return (
     <main>
       <h1>Рецептите на Мария</h1>
+      <input
+        type="search"
+        className="search"
+        placeholder="Търси рецепта по име"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
+      {shown.length === 0 && <p className="empty">Няма рецепта с това име.</p>}
       <ul className="recipe-list">
-        {recipes.map((recipe) => (
+        {shown.map((recipe) => (
           <li key={recipe.id}>
             <button type="button" onClick={() => setSelectedId(recipe.id)}>
               {recipe.name}

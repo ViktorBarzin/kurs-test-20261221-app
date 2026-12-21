@@ -4,6 +4,16 @@ main {
   padding: 24px 16px;
 }
 
+.search {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font: inherit;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
 .recipe-list {
   list-style: none;
   padding: 0;
