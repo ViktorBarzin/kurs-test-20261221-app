@@ -68,3 +68,62 @@ main {
 li {
   margin-bottom: 6px;
 }
+
+.note {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 16px;
+  font: inherit;
+  border: 2px solid var(--brown-light);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--brown);
+  resize: vertical;
+}
+
+.primary {
+  font: inherit;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: var(--orange);
+  color: #fff;
+  cursor: pointer;
+}
+
+.add {
+  margin-bottom: 16px;
+}
+
+.new-recipe {
+  display: flex;
+  flex-direction: column;
+}
+
+.new-recipe label {
+  margin: 16px 0 6px;
+  font-weight: bold;
+}
+
+.new-recipe input,
+.new-recipe textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 16px;
+  font: inherit;
+  border: 2px solid var(--brown-light);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--brown);
+}
+
+.error {
+  color: #b3261e;
+  font-weight: bold;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}

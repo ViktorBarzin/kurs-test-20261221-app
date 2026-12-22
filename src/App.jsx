@@ -24,9 +24,128 @@ function loadFavorites() {
   }
 }
 
+// Бележките се пазят в local storage: само на това устройство, в този браузър.
+const NOTES_KEY = 'kurs-test-20261221-app:notes'
+
+function loadNotes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(NOTES_KEY))
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}
+  } catch {
+    return {}
+  }
+}
+
+// Новите рецепти се пазят в local storage: само на това устройство, в този браузър.
+const MY_RECIPES_KEY = 'kurs-test-20261221-app:my-recipes'
+
+function loadMyRecipes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(MY_RECIPES_KEY))
+    return Array.isArray(saved)
+      ? saved.filter(
+          (r) =>
+            r &&
+            typeof r.id === 'string' &&
+            typeof r.name === 'string' &&
+            Array.isArray(r.ingredients) &&
+            Array.isArray(r.steps),
+        )
+      : []
+  } catch {
+    return []
+  }
+}
+
+// Един ред в полето е един продукт или една стъпка.
+function toLines(text) {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+}
+
+function NewRecipeForm({ onSave, onCancel }) {
+  const [name, setName] = useState('')
+  const [ingredients, setIngredients] = useState('')
+  const [steps, setSteps] = useState('')
+  const [error, setError] = useState('')
+
+  const submit = (event) => {
+    event.preventDefault()
+    if (!name.trim()) {
+      setError('Напиши име на рецептата.')
+      return
+    }
+    onSave({
+      id: 'moya-' + Date.now(),
+      name: name.trim(),
+      ingredients: toLines(ingredients),
+      steps: toLines(steps),
+    })
+  }
+
+  return (
+    <main>
+      <h1>Нова рецепта</h1>
+      <form className="new-recipe" onSubmit={submit}>
+        <label htmlFor="new-name">Име</label>
+        <input
+          id="new-name"
+          value={name}
+          placeholder="Например: Мусака"
+          onChange={(event) => setName(event.target.value)}
+        />
+
+        <label htmlFor="new-ingredients">Продукти (по един на ред)</label>
+        <textarea
+          id="new-ingredients"
+          rows={5}
+          value={ingredients}
+          placeholder={'500 г кайма\n1 кг картофи'}
+          onChange={(event) => setIngredients(event.target.value)}
+        />
+
+        <label htmlFor="new-steps">Стъпки (по една на ред)</label>
+        <textarea
+          id="new-steps"
+          rows={5}
+          value={steps}
+          placeholder={'Запържваш лука и каймата.\nНарязваш картофите.'}
+          onChange={(event) => setSteps(event.target.value)}
+        />
+
+        {error && <p className="error">{error}</p>}
+
+        <div className="form-buttons">
+          <button type="submit" className="primary">
+            Запази
+          </button>
+          <button type="button" className="back" onClick={onCancel}>
+            Откажи
+          </button>
+        </div>
+      </form>
+    </main>
+  )
+}
+
 function App() {
+  const [myRecipes, setMyRecipes] = useState(loadMyRecipes)
+  const allRecipes = [...recipes, ...myRecipes]
+  const [adding, setAdding] = useState(false)
+  const saveRecipe = (recipe) => {
+    const next = [...myRecipes, recipe]
+    try {
+      localStorage.setItem(MY_RECIPES_KEY, JSON.stringify(next))
+    } catch {
+      // Ако браузърът не позволява запис, рецептата остава до затваряне.
+    }
+    setMyRecipes(next)
+    setAdding(false)
+  }
   const [selectedId, setSelected] = useState(readHash)
-  const selected = recipes.find((recipe) => recipe.id === selectedId)
+  const selected = allRecipes.find((recipe) => recipe.id === selectedId)
   const [favorites, setFavorites] = useState(loadFavorites)
   const toggleFavorite = (id) =>
     setFavorites((current) => {
@@ -40,9 +159,20 @@ function App() {
       }
       return next
     })
+  const [notes, setNotes] = useState(loadNotes)
+  const changeNote = (id, text) =>
+    setNotes((current) => {
+      const next = { ...current, [id]: text }
+      try {
+        localStorage.setItem(NOTES_KEY, JSON.stringify(next))
+      } catch {
+        // Ако браузърът не позволява запис, бележката остава до затваряне.
+      }
+      return next
+    })
   const [search, setSearch] = useState('')
   const query = search.trim().toLocaleLowerCase('bg')
-  const shown = recipes.filter((recipe) =>
+  const shown = allRecipes.filter((recipe) =>
     recipe.name.toLocaleLowerCase('bg').includes(query),
   )
 
@@ -51,6 +181,10 @@ function App() {
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
+
+  if (adding) {
+    return <NewRecipeForm onSave={saveRecipe} onCancel={() => setAdding(false)} />
+  }
 
   if (selected) {
     return (
@@ -73,6 +207,18 @@ function App() {
             <li key={step}>{step}</li>
           ))}
         </ol>
+
+        <h2>
+          <label htmlFor="note">Моя бележка</label>
+        </h2>
+        <textarea
+          id="note"
+          className="note"
+          rows={4}
+          placeholder="Например: по-малко сол"
+          value={notes[selected.id] ?? ''}
+          onChange={(event) => changeNote(selected.id, event.target.value)}
+        />
       </main>
     )
   }
@@ -80,6 +226,9 @@ function App() {
   return (
     <main>
       <h1>Рецептите на Мария</h1>
+      <button type="button" className="primary add" onClick={() => setAdding(true)}>
+        + Нова рецепта
+      </button>
       <input
         type="search"
         className="search"
